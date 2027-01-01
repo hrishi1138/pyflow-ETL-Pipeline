@@ -274,6 +274,6 @@ DESCRIBE nyc_taxi;
 
 ## Author
 
-**Hrishikesh**
+**Hrishikesh M**
 
 Built as a hands-on project to explore Python, data engineering, ETL development, data validation, and database integration.
