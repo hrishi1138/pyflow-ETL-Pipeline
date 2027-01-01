@@ -1,0 +1,86 @@
+dataset_name: nyc_taxi
+
+source:
+  file_path: sample_data/yellow_tripdata_2024-01.parquet
+  options: {}
+
+destination:
+  table_name: nyc_taxi
+  if_exists: replace
+
+validation:
+  required_columns:
+    - passenger_count
+    - fare_amount
+    - trip_distance
+    - tpep_pickup_datetime
+    - tpep_dropoff_datetime
+
+  not_null_columns: []
+
+  expected_dtypes:
+    VendorID: int32
+    tpep_pickup_datetime: datetime64[us]
+    tpep_dropoff_datetime: datetime64[us]
+    passenger_count: float64
+    trip_distance: float64
+    RatecodeID: float64
+    store_and_fwd_flag: str
+    PULocationID: int32
+    DOLocationID: int32
+    payment_type: int64
+    fare_amount: float64
+    extra: float64
+    mta_tax: float64
+    tip_amount: float64
+    tolls_amount: float64
+    improvement_surcharge: float64
+    total_amount: float64
+    congestion_surcharge: float64
+    Airport_fee: float64
+  
+  duplicate_subset: null
+
+  expected_ranges: {}
+
+
+transformations:
+  remove_duplicates:
+    enabled: true
+    subset: null
+    keep: first
+
+  handle_nulls:
+    strategy: mean
+    fill_value: 0
+    columns:
+      - fare_amount
+      - trip_distance
+
+  convert_dtypes: {}
+
+  rename_columns:
+    tpep_pickup_datetime: pickup_datetime
+    tpep_dropoff_datetime: dropoff_datetime
+    passenger_count: passengers
+    fare_amount: fare
+
+  filter_data:
+    enabled: true
+    logic: and
+    conditions:
+      - column: fare
+        operator: ">"
+        value: 0
+
+      - column: trip_distance
+        operator: ">"
+        value: 0
+
+  create_columns:
+    enabled: true
+    columns:
+      fare_per_mile:
+        operation: divide
+        left: fare
+        right: trip_distance

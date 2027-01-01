@@ -1,0 +1,70 @@
+dataset_name: covid_us_counties
+
+source:
+  file_path: sample_data/covid_us_counties.json
+  options: {}
+
+destination:
+  table_name: covid_us_counties
+  if_exists: replace
+
+validation:
+  required_columns:
+    - date
+    - county
+    - state
+    - fips
+    - cases
+    - deaths
+
+  not_null_columns:
+    - date
+    - county
+    - state
+    - cases
+
+  expected_dtypes:
+    date: datetime64[us]
+    county: str
+    state: str
+    fips: float64
+    cases: int64
+    deaths: float64
+
+  duplicate_subset: null
+
+  expected_ranges: {}
+
+
+transformations:
+  remove_duplicates:
+    enabled: true
+    subset: null
+    keep: first
+
+  # fips and deaths have missing values; they are left as NULL on purpose
+  handle_nulls:
+    strategy: mean
+    fill_value: 0
+    columns: []
+
+  convert_dtypes: {}
+
+  rename_columns:
+    date: report_date
+
+  filter_data:
+    enabled: true
+    logic: and
+    conditions:
+      - column: cases
+        operator: ">"
+        value: 0
+
+  create_columns:
+    enabled: true
+    columns:
+      death_rate:
+        operation: divide
+        left: deaths
+        right: cases
